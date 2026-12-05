@@ -936,3 +936,43 @@ ul{margin:0;padding:0;list-style:none}
   .ob-steps .lbl{display:none}
   .ob-title{font-size:22px}
 }
+
+/* ============================================================
+   BOUTON ŒIL — VOIR / CACHER LE MOT DE PASSE
+   ============================================================ */
+.ob-field.password-wrap {
+  position: relative;
+}
+.ob-field.password-wrap input {
+  padding-right: 44px; /* laisse la place au bouton */
+}
+.ob-toggle-password {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;                 /* aligné avec l'input */
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 8px;
+  transition: color .2s, background .2s;
+  padding: 0;
+}
+.ob-toggle-password:hover {
+  color: var(--ink);
+  background: rgba(13,20,36,.05);
+}
+.ob-toggle-password svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+/* Quand le mot de passe est visible, on affiche l'œil barré (via .is-visible) */
+.ob-toggle-password .eye-open  { display: block; }
+.ob-toggle-password .eye-closed{ display: none; }
+.ob-toggle-password.is-visible .eye-open  { display: none; }
+.ob-toggle-password.is-visible .eye-closed{ display: block; }

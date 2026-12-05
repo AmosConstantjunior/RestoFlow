@@ -1,4 +1,3 @@
-
 /* ============================================================
    1. NAVBAR
    ============================================================ */
@@ -128,11 +127,13 @@ const obPanes = document.querySelectorAll('.ob-pane');
 const obPlansEls = document.querySelectorAll('.ob-plan');
 const obSwitch = document.getElementById('obSwitch');
 
-/* --- API FastAPI : remplacer par l'URL Cloud Run déployée --- */
+/* --- API FastAPI (backend Stripe) --- */
 const RESTOFLOW_API_URL = 'https://restoflow-fastapi.fly.dev';
 
-/* --- Firebase : configuration à renseigner depuis Firebase Console --- */
+/* --- URL de l'application RestoFlow (redirection après "Terminer") --- */
+const RESTOFLOW_APP_URL = 'https://servio-78d11.web.app';
 
+/* --- Firebase : configuration --- */
 const firebaseConfig = {
   apiKey: "AIzaSyAKRHzrwAQofVdCiDJiXJ8UCS8kHAKc-N8",
   authDomain: "servio-78d11.firebaseapp.com",
@@ -215,6 +216,9 @@ function updateObStep() {
   obEl.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+/* ============================================================
+   goNext() — UNE SEULE DÉFINITION
+   ============================================================ */
 async function goNext() {
   if (obState.step === 1 && !obState.plan) {
     const plansEl = document.getElementById('obPlans');
@@ -223,28 +227,46 @@ async function goNext() {
     plansEl.classList.add('shake');
     return;
   }
+
   if (obState.step === 2 && !validateRestoForm()) return;
+
   if (obState.step === 3) {
     if (!validateAccountForm()) return;
     obNext.disabled = true;
     obNext.textContent = 'Création du compte…';
     try {
       const registration = await saveRegistrationToFirebase();
+
       if (obState.plan !== 'entreprise') {
         const currentUser = auth.currentUser;
         if (!currentUser) throw new Error('Utilisateur Firebase non connecté.');
+
         const idToken = await currentUser.getIdToken();
         const checkoutResponse = await fetch(`${RESTOFLOW_API_URL}/api/stripe/checkout`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
-          body: JSON.stringify({ restaurantId: registration.restaurantId, plan: obState.plan, billingCycle: obState.billing })
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`,
+          },
+          body: JSON.stringify({
+            restaurantId: registration.restaurantId,
+            plan: obState.plan,
+            billingCycle: obState.billing,
+          }),
         });
+
         const checkout = await checkoutResponse.json();
-        if (!checkoutResponse.ok) throw new Error(checkout.detail || 'Impossible de créer la session Stripe.');
-        if (!checkout.url) throw new Error('Stripe n’a pas retourné de lien de paiement.');
+        if (!checkoutResponse.ok) {
+          throw new Error(checkout.detail || 'Impossible de créer la session Stripe.');
+        }
+        if (!checkout.url) {
+          throw new Error('Stripe n’a pas retourné de lien de paiement.');
+        }
         window.location.assign(checkout.url);
         return;
       }
+
+      // Plan Entreprise : pas de Stripe, on passe directement à l'étape 4
       obState.step = 4;
       updateObStep();
     } catch (error) {
@@ -256,11 +278,20 @@ async function goNext() {
     }
     return;
   }
-  if (obState.step === 4) { closeOnboarding(); return; }
+
+  // === ÉTAPE 4 : Terminer → redirection vers l'application ===
+  if (obState.step === 4) {
+    window.location.href = RESTOFLOW_APP_URL;
+    return;
+  }
+
   obState.step++;
   updateObStep();
 }
 
+/* ============================================================
+   saveRegistrationToFirebase
+   ============================================================ */
 async function saveRegistrationToFirebase() {
   if (!firebaseReady || !auth || !db) {
     throw new Error('Firebase non configuré. Ajoutez les paramètres Firebase.');
@@ -291,8 +322,7 @@ async function saveRegistrationToFirebase() {
     user = credential.user;
   } catch (error) {
     if (error.code === 'auth/email-already-in-use') {
-      // Permet de reprendre une inscription si Auth a réussi mais que Firestore
-      // a échoué lors d'une tentative précédente.
+      // Reprise idempotente si Auth a réussi mais Firestore a échoué.
       const existing = await auth.signInWithEmailAndPassword(email, password);
       user = existing.user;
     } else {
@@ -308,8 +338,8 @@ async function saveRegistrationToFirebase() {
   let restaurantId = null;
   let restaurantCode = null;
 
-  // Reprise idempotente : si le restaurant correspondant a déjà été créé,
-  // on le réutilise au lieu d'en créer un second lors d'une nouvelle tentative.
+  // Reprise idempotente : si le restaurant correspondant existe déjà,
+  // on le réutilise au lieu d'en créer un second.
   if (userDoc.exists && userDoc.data().current) {
     const existingRid = userDoc.data().current;
     const existingRestaurant = await db.collection('restaurants').doc(existingRid).get();
@@ -344,15 +374,11 @@ async function saveRegistrationToFirebase() {
     const registrationRef = db.collection('registrations').doc(uid);
     const batch = db.batch();
 
-    // Même structure principale que l'application Flutter :
-    // restaurants/{rid}, restaurantCodes/{code}, members/{uid},
-    // users/{uid}.current et users/{uid}/restaurants/{rid}.
     batch.set(restaurantRef, {
       name: restaurantName,
       ownerUid: uid,
       code: restaurantCode,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      // Informations complémentaires venant du formulaire web.
       restaurantType,
       address,
       postalCode,
@@ -447,9 +473,6 @@ async function saveRegistrationToFirebase() {
     await batch.commit();
   }
 
-  // Le formulaire web ne dispose pas encore du même configurateur RoomSpec
-  // que Flutter. Le nombre de tables est enregistré, et la configuration
-  // physique des salles/tables pourra être finalisée depuis l'application.
   window.restoFlowRegistration = {
     uid,
     restaurantId,
@@ -627,3 +650,90 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
 }
+
+/* ============================================================
+   BOUTON ŒIL — VOIR / CACHER LE MOT DE PASSE
+   ============================================================ */
+document.querySelectorAll('.ob-toggle-password').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.target);
+    if (!input) return;
+
+    const isVisible = input.type === 'text';
+    input.type = isVisible ? 'password' : 'text';
+    btn.classList.toggle('is-visible', !isVisible);
+    btn.setAttribute('aria-pressed', String(!isVisible));
+    btn.setAttribute(
+      'aria-label',
+      isVisible ? 'Afficher le mot de passe' : 'Cacher le mot de passe'
+    );
+
+    // Garde le focus sur le champ après le clic
+    input.focus();
+  });
+});
+
+/* ============================================================
+   10. RETOUR DE STRIPE CHECKOUT
+   ============================================================ */
+(async function handleStripeReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const sub = params.get('subscription');
+  if (!sub) return;
+
+  // Nettoie l'URL pour ne pas rejouer l'action au refresh
+  window.history.replaceState({}, '', window.location.pathname);
+
+  if (sub === 'cancelled') {
+    showToast('❌ Paiement annulé. Vous pouvez réessayer quand vous voulez.');
+    return;
+  }
+
+  if (sub !== 'success') return;
+
+  // Attendre que Firebase Auth restaure la session (l'utilisateur
+  // vient de créer son compte puis a été redirigé vers Stripe puis ici)
+  const user = await new Promise(resolve => {
+    const unsub = auth.onAuthStateChanged(u => { unsub(); resolve(u); });
+  });
+
+  if (!user) {
+    showToast('✅ Paiement confirmé. Connectez-vous pour accéder à votre espace.');
+    return;
+  }
+
+  showToast('✅ Paiement confirmé ! Votre abonnement est actif.');
+
+  try {
+    const userSnap = await db.collection('users').doc(user.uid).get();
+    const restaurantId = userSnap.exists ? userSnap.data().current : null;
+    if (!restaurantId) return;
+
+    const regSnap = await db.collection('registrations').doc(user.uid).get();
+    const reg = regSnap.exists ? regSnap.data() : {};
+
+    // Reconstruit l'état de l'onboarding à l'étape 4
+    obState.plan = reg.plan || obState.plan || 'pro';
+    obState.billing = reg.billingCycle || 'monthly';
+    obYearly = obState.billing === 'yearly';
+    obState.step = 4;
+
+    // Pré-remplit les champs lus par buildDownloadSummary()
+    if (reg.restaurantName) document.getElementById('obRestoName').value = reg.restaurantName;
+    if (reg.email) document.getElementById('obEmail').value = reg.email;
+
+    // Synchronise le toggle annuel/mensuel
+    obSwitch.classList.toggle('on', obYearly);
+    document.getElementById('obLblMonth').classList.toggle('on', !obYearly);
+    document.getElementById('obLblYear').classList.toggle('on', obYearly);
+
+    // Ouvre le modal directement à l'étape 4
+    obEl.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    updateObStep();        // → buildDownloadSummary() est appelé ici
+    obEl.scrollTop = 0;
+  } catch (err) {
+    console.error('Erreur lors de la restauration post-paiement:', err);
+    showToast('Paiement confirmé. Reconnectez-vous pour accéder à votre espace.');
+  }
+})();
