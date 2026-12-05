@@ -1229,49 +1229,54 @@
                 autocomplete="email">
             </div>
 
-            <div class="ob-field password-wrap">
+            <div class="ob-field">
               <label for="obPassword">Mot de passe <span class="req">*</span></label>
-              <input type="password" id="obPassword" name="password" required minlength="8" autocomplete="new-password">
-              <button type="button" class="ob-toggle-password" data-target="obPassword"
-                aria-label="Afficher le mot de passe" aria-pressed="false">
-                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-              </button>
+              <div class="pw-input-wrap">
+                <input type="password" id="obPassword" name="password" required minlength="8"
+                  autocomplete="new-password">
+                <button type="button" class="ob-toggle-password" data-target="obPassword"
+                  aria-label="Afficher le mot de passe" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                </button>
+              </div>
               <span class="ob-hint">8 caractères minimum</span>
             </div>
 
-            <div class="ob-field password-wrap">
+            <div class="ob-field">
               <label for="obPassword2">Confirmer le mot de passe <span class="req">*</span></label>
-              <input type="password" id="obPassword2" name="password2" required minlength="8"
-                autocomplete="new-password">
-              <button type="button" class="ob-toggle-password" data-target="obPassword2"
-                aria-label="Afficher le mot de passe" aria-pressed="false">
-                <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-                <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
-                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
-                  <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-                  <line x1="1" y1="1" x2="23" y2="23" />
-                </svg>
-              </button>
+              <div class="pw-input-wrap">
+                <input type="password" id="obPassword2" name="password2" required minlength="8"
+                  autocomplete="new-password">
+                <button type="button" class="ob-toggle-password" data-target="obPassword2"
+                  aria-label="Afficher le mot de passe" aria-pressed="false">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                    <line x1="1" y1="1" x2="23" y2="23" />
+                  </svg>
+                </button>
+              </div>
               <span class="ob-error" id="obPassErr">Les mots de passe ne correspondent pas.</span>
             </div>
-            
+
             <div class="ob-field full">
               <label class="ob-check-line">
                 <input type="checkbox" id="obCgu" required>
@@ -1336,7 +1341,7 @@
               <span class="dl-txt"><strong>Windows / macOS</strong><span>Application bureau</span></span>
             </a>
 
-            <a href="#" class="dl-btn" data-dl="web">
+            <a href="https://servio-78d11.web.app" target="_blank" rel="noopener" class="dl-btn" data-dl="web">
               <span class="dl-ic" style="background:#fff4ec;color:var(--accent-dark)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9" />
